@@ -22,8 +22,8 @@ android {
         applicationId = "com.prostaterehab.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 7
-        versionName = "alpha-1.2.5"
+        versionCode = 8
+        versionName = "alpha-1.2.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
