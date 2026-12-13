@@ -93,8 +93,17 @@ class LineChartView @JvmOverloads constructor(
         for (i in 0..steps) {
             val y = padTop + chartH * i / steps
             canvas.drawLine(padLeft, y, w - padRight, y, gridPaint)
-            val axisValue = (maxValue * (steps - i) / steps).toInt()
-            canvas.drawText(axisValue.toString(), padLeft - dp(6f), y + sp(4f), axisPaint)
+            // 只标注整数刻度：maxValue 较小时（如 2）按 4 等分会出现 1.5、0.5，
+            // 四舍五入后会重复成“2,1,1,0”，反而让人误读
+            val axisValue = maxValue * (steps - i) / steps
+            if (axisValue == axisValue.toInt().toFloat()) {
+                canvas.drawText(
+                    axisValue.toInt().toString(),
+                    padLeft - dp(6f),
+                    y + sp(4f),
+                    axisPaint
+                )
+            }
         }
         labelPaint.textAlign = Paint.Align.CENTER
 

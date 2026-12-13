@@ -123,6 +123,9 @@
     <string name="export_recent_90">最近90天</string>
     <string name="exporting">正在导出...</string>
     <string name="export_share_title">分享导出文件</string>
+    <!-- 原文案称“保存在手机的文档文件夹”，实际文件在应用私有目录，普通文件管理器看不到，
+         且卸载即删除。这里改成符合事实的说法，避免患者去找不到文件。 -->
+    <string name="export_footer_hint">导出后会弹出分享面板，请选择微信等发给研究团队。文件保存在应用自己的目录里，卸载 App 会一并删除，请及时发送。</string>
 
     <!-- 图表统计 -->
     <string name="chart_title">数据统计</string>

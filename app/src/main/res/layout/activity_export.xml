@@ -70,7 +70,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="导出的文件会保存在手机的文档文件夹中，您可以通过微信等方式发送给医生。"
+            android:text="@string/export_footer_hint"
             android:textSize="@dimen/text_size_normal"
             android:textColor="@color/text_secondary"
             android:layout_marginTop="@dimen/spacing_large"
