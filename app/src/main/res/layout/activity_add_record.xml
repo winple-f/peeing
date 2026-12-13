@@ -598,6 +598,7 @@
                 android:layout_height="wrap_content"
                 android:inputType="textMultiLine"
                 android:minLines="3"
+                android:maxLength="200"
                 android:textSize="@dimen/text_size_large"
                 android:paddingVertical="@dimen/spacing_normal"
                 android:hint="选填，记录其他情况" />

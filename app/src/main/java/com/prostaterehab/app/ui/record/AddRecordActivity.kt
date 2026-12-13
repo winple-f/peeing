@@ -7,8 +7,10 @@ import android.view.View
 import android.widget.SeekBar
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.prostaterehab.app.ProstateRehabApp
+import com.prostaterehab.app.R
 import com.prostaterehab.app.data.entity.UrinationRecord
 import com.prostaterehab.app.databinding.ActivityAddRecordBinding
 import kotlinx.coroutines.launch
@@ -23,7 +25,7 @@ class AddRecordActivity : AppCompatActivity() {
     private var userId: Long = -1
     private var recordId: Long = -1
     private val calendar = Calendar.getInstance()
-    private var volumeLevel = 1
+    private var volumeLevel = VOLUME_MEDIUM
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,28 +34,46 @@ class AddRecordActivity : AppCompatActivity() {
 
         app = application as ProstateRehabApp
         userId = app.getCurrentUserId()
+        if (userId == -1L) {
+            Toast.makeText(this, R.string.login_required, Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
 
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        supportActionBar?.title = getString(com.prostaterehab.app.R.string.add_record)
+        supportActionBar?.title = getString(R.string.add_record)
 
-        recordId = intent.getLongExtra("record_id", -1)
+        recordId = intent.getLongExtra(EXTRA_RECORD_ID, -1)
+
+        // 旋转屏幕后恢复用户选择的记录时间与尿量档位
+        if (savedInstanceState != null) {
+            calendar.timeInMillis = savedInstanceState.getLong(
+                STATE_RECORD_TIME,
+                System.currentTimeMillis()
+            )
+            volumeLevel = savedInstanceState.getInt(STATE_VOLUME_LEVEL, VOLUME_MEDIUM)
+        }
+
+        setupClickListeners()
+        setupSymptomSliders()
+        updateVolumeSelection()
+        updateTimeDisplay()
+
+        // 放在监听器之后加载：确保症状勾选能正确展开/收起滑块、并回填评分文案
         if (recordId != -1L) {
             loadRecordData()
         }
+    }
 
-        setupUI()
-        setupClickListeners()
-        setupSymptomSliders()
-        updateTimeDisplay()
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong(STATE_RECORD_TIME, calendar.timeInMillis)
+        outState.putInt(STATE_VOLUME_LEVEL, volumeLevel)
     }
 
     override fun onSupportNavigateUp(): Boolean {
         finish()
         return true
-    }
-
-    private fun setupUI() {
-        updateVolumeSelection()
     }
 
     private fun setupClickListeners() {
@@ -62,15 +82,15 @@ class AddRecordActivity : AppCompatActivity() {
         }
 
         binding.volumeLow.setOnClickListener {
-            volumeLevel = 0
+            volumeLevel = VOLUME_LOW
             updateVolumeSelection()
         }
         binding.volumeMedium.setOnClickListener {
-            volumeLevel = 1
+            volumeLevel = VOLUME_MEDIUM
             updateVolumeSelection()
         }
         binding.volumeHigh.setOnClickListener {
-            volumeLevel = 2
+            volumeLevel = VOLUME_HIGH
             updateVolumeSelection()
         }
 
@@ -109,18 +129,12 @@ class AddRecordActivity : AppCompatActivity() {
     }
 
     private fun updateVolumeSelection() {
-        binding.volumeLow.setCardBackgroundColor(
-            if (volumeLevel == 0) resources.getColor(com.prostaterehab.app.R.color.primary_light)
-            else resources.getColor(com.prostaterehab.app.R.color.white)
-        )
-        binding.volumeMedium.setCardBackgroundColor(
-            if (volumeLevel == 1) resources.getColor(com.prostaterehab.app.R.color.primary_light)
-            else resources.getColor(com.prostaterehab.app.R.color.white)
-        )
-        binding.volumeHigh.setCardBackgroundColor(
-            if (volumeLevel == 2) resources.getColor(com.prostaterehab.app.R.color.primary_light)
-            else resources.getColor(com.prostaterehab.app.R.color.white)
-        )
+        val selectedColor = ContextCompat.getColor(this, R.color.primary_light)
+        val normalColor = ContextCompat.getColor(this, R.color.white)
+
+        binding.volumeLow.setCardBackgroundColor(if (volumeLevel == VOLUME_LOW) selectedColor else normalColor)
+        binding.volumeMedium.setCardBackgroundColor(if (volumeLevel == VOLUME_MEDIUM) selectedColor else normalColor)
+        binding.volumeHigh.setCardBackgroundColor(if (volumeLevel == VOLUME_HIGH) selectedColor else normalColor)
     }
 
     private fun showDateTimePicker() {
@@ -157,30 +171,34 @@ class AddRecordActivity : AppCompatActivity() {
 
     private fun loadRecordData() {
         lifecycleScope.launch {
-            val record = app.urinationRecordRepository.getRecordById(recordId)
-            record?.let {
-                runOnUiThread {
-                    calendar.timeInMillis = it.recordTime
-                    volumeLevel = it.volumeLevel
-                    binding.cbLeakage.isChecked = it.hasLeakage
-                    binding.cbUrgency.isChecked = it.hasUrgency
-                    binding.cbPain.isChecked = it.hasPain
-                    binding.cbWeakStream.isChecked = it.hasWeakStream
-                    binding.cbIntermittent.isChecked = it.hasIntermittent
-                    binding.cbNocturia.isChecked = it.hasNocturia
-                    binding.etNote.setText(it.note ?: "")
-
-                    it.leakageSeverity?.let { s -> binding.seekbarLeakage.progress = s - 1 }
-                    it.urgencySeverity?.let { s -> binding.seekbarUrgency.progress = s - 1 }
-                    it.painSeverity?.let { s -> binding.seekbarPain.progress = s - 1 }
-                    it.weakStreamSeverity?.let { s -> binding.seekbarWeakStream.progress = s - 1 }
-                    it.intermittentSeverity?.let { s -> binding.seekbarIntermittent.progress = s - 1 }
-                    it.nocturiaSeverity?.let { s -> binding.seekbarNocturia.progress = s - 1 }
-
-                    updateTimeDisplay()
-                    updateVolumeSelection()
-                }
+            val record = app.urinationRecordRepository.getRecordById(recordId) ?: return@launch
+            // 防越权：只能编辑自己的记录
+            if (record.userId != userId) {
+                Toast.makeText(this@AddRecordActivity, R.string.login_required, Toast.LENGTH_SHORT).show()
+                finish()
+                return@launch
             }
+
+            calendar.timeInMillis = record.recordTime
+            volumeLevel = record.volumeLevel
+
+            binding.cbLeakage.isChecked = record.hasLeakage
+            binding.cbUrgency.isChecked = record.hasUrgency
+            binding.cbPain.isChecked = record.hasPain
+            binding.cbWeakStream.isChecked = record.hasWeakStream
+            binding.cbIntermittent.isChecked = record.hasIntermittent
+            binding.cbNocturia.isChecked = record.hasNocturia
+            binding.etNote.setText(record.note ?: "")
+
+            record.leakageSeverity?.let { binding.seekbarLeakage.progress = it - 1 }
+            record.urgencySeverity?.let { binding.seekbarUrgency.progress = it - 1 }
+            record.painSeverity?.let { binding.seekbarPain.progress = it - 1 }
+            record.weakStreamSeverity?.let { binding.seekbarWeakStream.progress = it - 1 }
+            record.intermittentSeverity?.let { binding.seekbarIntermittent.progress = it - 1 }
+            record.nocturiaSeverity?.let { binding.seekbarNocturia.progress = it - 1 }
+
+            updateTimeDisplay()
+            updateVolumeSelection()
         }
     }
 
@@ -196,7 +214,7 @@ class AddRecordActivity : AppCompatActivity() {
             hasWeakStream = binding.cbWeakStream.isChecked,
             hasIntermittent = binding.cbIntermittent.isChecked,
             hasNocturia = binding.cbNocturia.isChecked,
-            note = binding.etNote.text.toString().trim().ifEmpty { null },
+            note = binding.etNote.text?.toString()?.trim()?.ifEmpty { null },
             leakageSeverity = if (binding.cbLeakage.isChecked) binding.seekbarLeakage.progress + 1 else null,
             urgencySeverity = if (binding.cbUrgency.isChecked) binding.seekbarUrgency.progress + 1 else null,
             painSeverity = if (binding.cbPain.isChecked) binding.seekbarPain.progress + 1 else null,
@@ -205,20 +223,39 @@ class AddRecordActivity : AppCompatActivity() {
             nocturiaSeverity = if (binding.cbNocturia.isChecked) binding.seekbarNocturia.progress + 1 else null
         )
 
+        binding.btnSave.isEnabled = false
         lifecycleScope.launch {
-            if (recordId != -1L) {
-                app.urinationRecordRepository.update(record)
-            } else {
-                app.urinationRecordRepository.insert(record)
-            }
-            runOnUiThread {
+            try {
+                if (recordId != -1L) {
+                    app.urinationRecordRepository.update(record)
+                } else {
+                    app.urinationRecordRepository.insert(record)
+                }
                 Toast.makeText(
                     this@AddRecordActivity,
-                    getString(com.prostaterehab.app.R.string.record_saved),
+                    R.string.record_saved,
                     Toast.LENGTH_SHORT
                 ).show()
                 finish()
+            } catch (e: Exception) {
+                binding.btnSave.isEnabled = true
+                Toast.makeText(
+                    this@AddRecordActivity,
+                    R.string.save_failed,
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
+    }
+
+    companion object {
+        const val EXTRA_RECORD_ID = "record_id"
+
+        private const val STATE_RECORD_TIME = "state_record_time"
+        private const val STATE_VOLUME_LEVEL = "state_volume_level"
+
+        private const val VOLUME_LOW = 0
+        private const val VOLUME_MEDIUM = 1
+        private const val VOLUME_HIGH = 2
     }
 }

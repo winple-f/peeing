@@ -36,6 +36,15 @@ class HistoryActivity : AppCompatActivity() {
 
         app = application as ProstateRehabApp
         userId = app.getCurrentUserId()
+        if (userId == -1L) {
+            android.widget.Toast.makeText(
+                applicationContext,
+                getString(com.prostaterehab.app.R.string.login_required),
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+            finish()
+            return
+        }
 
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.title = getString(com.prostaterehab.app.R.string.history_title)
@@ -76,7 +85,7 @@ class HistoryActivity : AppCompatActivity() {
     private fun setupRecyclerViews() {
         urinationAdapter = UrinationRecordAdapter { record ->
             val intent = Intent(this, AddRecordActivity::class.java)
-            intent.putExtra("record_id", record.id)
+            intent.putExtra(AddRecordActivity.EXTRA_RECORD_ID, record.id)
             startActivity(intent)
         }
         binding.rvUrination.layoutManager = LinearLayoutManager(this)
