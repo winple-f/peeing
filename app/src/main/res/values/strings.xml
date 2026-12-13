@@ -30,6 +30,7 @@
     <string name="please_enter_password">请输入密码</string>
     <string name="please_enter_nickname">请输入昵称</string>
     <string name="patient_number">患者编号</string>
+    <string name="patient_number_label">编号：%s</string>
 
     <!-- 主页 -->
     <string name="home">首页</string>
@@ -79,19 +80,48 @@
     <string name="your_score">您的评分</string>
     <string name="total_score">总分：%d 分</string>
 
+    <!-- 量表补充信息（PRD 4.3 / 4.6 要求，此前只有字段没有录入） -->
+    <string name="survey_extra_title">补充信息</string>
+    <string name="survey_pad_count">24小时尿垫数量</string>
+    <string name="survey_pad_count_hint">选填，单位：片</string>
+    <string name="survey_complication">本次随访是否出现并发症</string>
+    <string name="survey_complication_note">并发症说明</string>
+    <string name="survey_complication_note_hint">选填，简要描述并发症情况</string>
+    <string name="survey_lost_followup">标记为失访</string>
+    <string name="survey_note">备注</string>
+    <string name="survey_note_hint">选填，最多200字</string>
+    <string name="survey_all_required">请完成所有问题</string>
+    <string name="survey_pad_invalid">尿垫数量请填写 0-50 的整数</string>
+    <string name="survey_updated">该时间点的评估已更新</string>
+    <string name="survey_existing_loaded">已载入该时间点此前填写的内容</string>
+    <string name="iciq_q4_title">4. 什么时候会漏尿？（可多选，不计分）</string>
+    <string name="back_home">返回首页</string>
+    <string name="login_required">登录状态已失效，请重新登录</string>
+    <string name="password_too_short">密码至少 6 位</string>
+
+    <!-- 权限引导 -->
+    <string name="notification_permission_title">开启随访提醒通知</string>
+    <string name="notification_permission_message">开启通知权限后，才能按时收到 1 个月 / 3 个月 / 6 个月的随访提醒。</string>
+    <string name="exact_alarm_title">允许准点提醒</string>
+    <string name="exact_alarm_message">系统需要“闹钟和提醒”权限，随访提醒才能准点触达；未授权时提醒会有所延迟。</string>
+    <string name="go_settings">去开启</string>
+    <string name="later">以后再说</string>
+
     <!-- 提醒 -->
     <string name="reminder_title">随访提醒</string>
     <string name="reminder_content">您好，到了随访时间啦，请填写随访问卷，谢谢配合！</string>
 
     <!-- 导出 -->
     <string name="export_title">数据导出</string>
-    <string name="export_excel">导出为Excel文件</string>
+    <string name="export_excel">导出为 CSV 文件（Excel 可直接打开）</string>
     <string name="export_success">导出成功！文件已保存到：%s</string>
     <string name="export_failed">导出失败</string>
     <string name="select_export_range">选择导出范围</string>
     <string name="export_all">全部数据</string>
     <string name="export_recent_30">最近30天</string>
     <string name="export_recent_90">最近90天</string>
+    <string name="exporting">正在导出...</string>
+    <string name="export_share_title">分享导出文件</string>
 
     <!-- 图表统计 -->
     <string name="chart_title">数据统计</string>
@@ -99,6 +129,8 @@
     <string name="chart_line">排尿次数</string>
     <string name="chart_weekly">周统计</string>
     <string name="chart_monthly">月统计</string>
+    <string name="chart_line_weekly_title">近7天排尿次数</string>
+    <string name="chart_line_monthly_title">近30天排尿次数</string>
     <string name="chart_no_data">暂无数据</string>
 
     <!-- 历史 -->

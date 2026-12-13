@@ -358,6 +358,65 @@
                     android:textSize="@dimen/text_size_large"
                     android:paddingVertical="@dimen/spacing_small" />
             </RadioGroup>
+
+            <!-- ICIQ-SF 第4题：记录性题目（不计分，PRD 4.3 要求保留原始记录） -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/iciq_q4_title"
+                android:textSize="@dimen/text_size_large"
+                android:textColor="@color/text_primary"
+                android:textStyle="bold"
+                android:layout_marginTop="@dimen/spacing_large"
+                android:layout_marginBottom="@dimen/spacing_normal" />
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/cb_q4_cough"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="咳嗽、打喷嚏或用力时"
+                android:textSize="@dimen/text_size_large"
+                android:paddingVertical="@dimen/spacing_small" />
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/cb_q4_urgency"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="有尿意时来不及上厕所"
+                android:textSize="@dimen/text_size_large"
+                android:paddingVertical="@dimen/spacing_small" />
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/cb_q4_sleep"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="睡觉时"
+                android:textSize="@dimen/text_size_large"
+                android:paddingVertical="@dimen/spacing_small" />
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/cb_q4_activity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="运动或体力活动时"
+                android:textSize="@dimen/text_size_large"
+                android:paddingVertical="@dimen/spacing_small" />
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/cb_q4_after_void"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="排尿后还没离开厕所"
+                android:textSize="@dimen/text_size_large"
+                android:paddingVertical="@dimen/spacing_small" />
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/cb_q4_no_reason"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="没有明显原因"
+                android:textSize="@dimen/text_size_large"
+                android:paddingVertical="@dimen/spacing_small" />
         </LinearLayout>
 
         <!-- 步骤：IPSS 前列腺症状评分 -->
@@ -929,6 +988,114 @@
                     android:textSize="@dimen/text_size_large"
                     android:paddingVertical="@dimen/spacing_normal" />
             </RadioGroup>
+        </LinearLayout>
+
+        <!-- 步骤：补充信息（PRD 4.6 导出表要求的尿垫数 / 并发症 / 失访 / 备注） -->
+        <LinearLayout
+            android:id="@+id/step_extra"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/survey_extra_title"
+                android:textSize="@dimen/text_size_xxlarge"
+                android:textColor="@color/text_primary"
+                android:textStyle="bold"
+                android:layout_marginBottom="@dimen/spacing_large" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/survey_pad_count"
+                android:textSize="@dimen/text_size_large"
+                android:textColor="@color/text_primary"
+                android:textStyle="bold"
+                android:layout_marginBottom="@dimen/spacing_small" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/AppTextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_large">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/et_pad_count"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number"
+                    android:maxLength="2"
+                    android:textSize="@dimen/text_size_large"
+                    android:paddingVertical="@dimen/spacing_normal"
+                    android:hint="@string/survey_pad_count_hint" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/cb_complication"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/survey_complication"
+                android:textSize="@dimen/text_size_large"
+                android:paddingVertical="@dimen/spacing_small" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layout_complication_note"
+                style="@style/AppTextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_large"
+                android:visibility="gone">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/et_complication_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textMultiLine"
+                    android:minLines="2"
+                    android:maxLength="200"
+                    android:textSize="@dimen/text_size_large"
+                    android:paddingVertical="@dimen/spacing_normal"
+                    android:hint="@string/survey_complication_note_hint" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/cb_lost_followup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/survey_lost_followup"
+                android:textSize="@dimen/text_size_large"
+                android:paddingVertical="@dimen/spacing_small"
+                android:layout_marginBottom="@dimen/spacing_normal" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/survey_note"
+                android:textSize="@dimen/text_size_large"
+                android:textColor="@color/text_primary"
+                android:textStyle="bold"
+                android:layout_marginBottom="@dimen/spacing_small" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/AppTextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_large">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/et_survey_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textMultiLine"
+                    android:minLines="3"
+                    android:maxLength="200"
+                    android:textSize="@dimen/text_size_large"
+                    android:paddingVertical="@dimen/spacing_normal"
+                    android:hint="@string/survey_note_hint" />
+            </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
 
         <!-- 步骤：结果展示 -->
