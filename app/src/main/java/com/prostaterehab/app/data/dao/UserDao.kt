@@ -1,6 +1,5 @@
 package com.prostaterehab.app.data.dao
 
-import androidx.lifecycle.LiveData
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
@@ -24,6 +23,9 @@ interface UserDao {
 
     @Query("SELECT * FROM users WHERE username = :username")
     suspend fun findByUsername(username: String): User?
+
+    @Query("SELECT * FROM users WHERE patientNumber = :patientNumber LIMIT 1")
+    suspend fun findByPatientNumber(patientNumber: String): User?
 
     @Query("SELECT COUNT(*) FROM users")
     suspend fun getUserCount(): Int

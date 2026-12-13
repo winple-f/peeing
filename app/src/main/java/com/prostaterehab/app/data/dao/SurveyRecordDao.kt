@@ -29,6 +29,7 @@ interface SurveyRecordDao {
     @Query("SELECT * FROM survey_records WHERE id = :recordId")
     suspend fun getRecordById(recordId: Long): SurveyRecord?
 
-    @Query("SELECT * FROM survey_records WHERE userId = :userId AND timePoint = :timePoint LIMIT 1")
+    /** 取该时间点最近一次填写记录；历史版本可能产生过重复行，这里按日期倒序取最新一条 */
+    @Query("SELECT * FROM survey_records WHERE userId = :userId AND timePoint = :timePoint ORDER BY surveyDate DESC LIMIT 1")
     suspend fun getRecordByTimePoint(userId: Long, timePoint: String): SurveyRecord?
 }

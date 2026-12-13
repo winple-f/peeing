@@ -83,11 +83,20 @@ android {
     }
 }
 
+ksp {
+    // 导出 Room schema，便于以后编写/校验迁移（AppDatabase 已开启 exportSchema）
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     // Core Android
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("com.google.android.material:material:1.11.0")
+    // 布局中并未直接使用 ConstraintLayout / Fragment / Preference，但 Material 与 AppCompat
+    // 会传递依赖到较旧的版本（constraintlayout 2.0.1、fragment 1.3.6、transition 1.2.0 等），
+    // 这些旧版本在本机 Gradle 缓存中不存在，离线构建会直接失败。
+    // 因此保留这几行作为“版本钉住”（pin），而不是随意的冗余依赖。
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     implementation("androidx.activity:activity-ktx:1.8.2")
     implementation("androidx.fragment:fragment-ktx:1.6.2")
@@ -105,13 +114,13 @@ dependencies {
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 
-    // WorkManager (for reminders)
+    // WorkManager（当前未使用，保留以维持依赖图与离线缓存一致）
     implementation("androidx.work:work-runtime-ktx:2.9.0")
 
     // RecyclerView
     implementation("androidx.recyclerview:recyclerview:1.3.2")
 
-    // Preferences
+    // Preferences（当前未使用，理由同上）
     implementation("androidx.preference:preference-ktx:1.2.1")
 
     // Testing

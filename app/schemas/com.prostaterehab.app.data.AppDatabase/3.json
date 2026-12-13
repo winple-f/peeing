@@ -1,0 +1,397 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 3,
+    "identityHash": "06aa6e8d59b0dccdaa8ac77f395bd46f",
+    "entities": [
+      {
+        "tableName": "users",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `patientNumber` TEXT NOT NULL, `username` TEXT NOT NULL, `password` TEXT NOT NULL, `nickname` TEXT NOT NULL, `registerDate` INTEGER NOT NULL, `baselineDate` INTEGER)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "patientNumber",
+            "columnName": "patientNumber",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "username",
+            "columnName": "username",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "password",
+            "columnName": "password",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nickname",
+            "columnName": "nickname",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "registerDate",
+            "columnName": "registerDate",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "baselineDate",
+            "columnName": "baselineDate",
+            "affinity": "INTEGER",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_users_username",
+            "unique": false,
+            "columnNames": [
+              "username"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_users_username` ON `${TABLE_NAME}` (`username`)"
+          },
+          {
+            "name": "index_users_patientNumber",
+            "unique": false,
+            "columnNames": [
+              "patientNumber"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_users_patientNumber` ON `${TABLE_NAME}` (`patientNumber`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "urination_records",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `userId` INTEGER NOT NULL, `recordTime` INTEGER NOT NULL, `volumeLevel` INTEGER NOT NULL, `hasLeakage` INTEGER NOT NULL, `hasUrgency` INTEGER NOT NULL, `hasPain` INTEGER NOT NULL, `hasWeakStream` INTEGER NOT NULL, `hasIntermittent` INTEGER NOT NULL, `hasNocturia` INTEGER NOT NULL, `note` TEXT, `leakageSeverity` INTEGER, `urgencySeverity` INTEGER, `painSeverity` INTEGER, `weakStreamSeverity` INTEGER, `intermittentSeverity` INTEGER, `nocturiaSeverity` INTEGER)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "userId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "recordTime",
+            "columnName": "recordTime",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "volumeLevel",
+            "columnName": "volumeLevel",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hasLeakage",
+            "columnName": "hasLeakage",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hasUrgency",
+            "columnName": "hasUrgency",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hasPain",
+            "columnName": "hasPain",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hasWeakStream",
+            "columnName": "hasWeakStream",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hasIntermittent",
+            "columnName": "hasIntermittent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hasNocturia",
+            "columnName": "hasNocturia",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "leakageSeverity",
+            "columnName": "leakageSeverity",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "urgencySeverity",
+            "columnName": "urgencySeverity",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "painSeverity",
+            "columnName": "painSeverity",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "weakStreamSeverity",
+            "columnName": "weakStreamSeverity",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "intermittentSeverity",
+            "columnName": "intermittentSeverity",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "nocturiaSeverity",
+            "columnName": "nocturiaSeverity",
+            "affinity": "INTEGER",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_urination_records_userId",
+            "unique": false,
+            "columnNames": [
+              "userId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_urination_records_userId` ON `${TABLE_NAME}` (`userId`)"
+          },
+          {
+            "name": "index_urination_records_userId_recordTime",
+            "unique": false,
+            "columnNames": [
+              "userId",
+              "recordTime"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_urination_records_userId_recordTime` ON `${TABLE_NAME}` (`userId`, `recordTime`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "survey_records",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `userId` INTEGER NOT NULL, `timePoint` TEXT NOT NULL, `surveyDate` INTEGER NOT NULL, `iciqQ1` INTEGER, `iciqQ2` INTEGER, `iciqQ3` INTEGER, `iciqQ4` TEXT, `iciqTotalScore` INTEGER, `ipssQ1` INTEGER, `ipssQ2` INTEGER, `ipssQ3` INTEGER, `ipssQ4` INTEGER, `ipssQ5` INTEGER, `ipssQ6` INTEGER, `ipssQ7` INTEGER, `ipssTotalScore` INTEGER, `qolScore` INTEGER, `padCount24h` INTEGER, `hasComplication` INTEGER, `complicationNote` TEXT, `isLostFollowUp` INTEGER NOT NULL, `note` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "userId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timePoint",
+            "columnName": "timePoint",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "surveyDate",
+            "columnName": "surveyDate",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "iciqQ1",
+            "columnName": "iciqQ1",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "iciqQ2",
+            "columnName": "iciqQ2",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "iciqQ3",
+            "columnName": "iciqQ3",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "iciqQ4",
+            "columnName": "iciqQ4",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "iciqTotalScore",
+            "columnName": "iciqTotalScore",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "ipssQ1",
+            "columnName": "ipssQ1",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "ipssQ2",
+            "columnName": "ipssQ2",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "ipssQ3",
+            "columnName": "ipssQ3",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "ipssQ4",
+            "columnName": "ipssQ4",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "ipssQ5",
+            "columnName": "ipssQ5",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "ipssQ6",
+            "columnName": "ipssQ6",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "ipssQ7",
+            "columnName": "ipssQ7",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "ipssTotalScore",
+            "columnName": "ipssTotalScore",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "qolScore",
+            "columnName": "qolScore",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "padCount24h",
+            "columnName": "padCount24h",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "hasComplication",
+            "columnName": "hasComplication",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "complicationNote",
+            "columnName": "complicationNote",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "isLostFollowUp",
+            "columnName": "isLostFollowUp",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_survey_records_userId",
+            "unique": false,
+            "columnNames": [
+              "userId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_survey_records_userId` ON `${TABLE_NAME}` (`userId`)"
+          },
+          {
+            "name": "index_survey_records_userId_timePoint",
+            "unique": false,
+            "columnNames": [
+              "userId",
+              "timePoint"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_survey_records_userId_timePoint` ON `${TABLE_NAME}` (`userId`, `timePoint`)"
+          }
+        ],
+        "foreignKeys": []
+      }
+    ],
+    "views": [],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '06aa6e8d59b0dccdaa8ac77f395bd46f')"
+    ]
+  }
+}

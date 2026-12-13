@@ -1,13 +1,20 @@
 package com.prostaterehab.app.data.entity
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
  * 量表评估记录实体
  * 包含 ICIQ-SF、IPSS、QoL 三个量表的评分和原始回答
  */
-@Entity(tableName = "survey_records")
+@Entity(
+    tableName = "survey_records",
+    indices = [
+        Index(value = ["userId"]),
+        Index(value = ["userId", "timePoint"])
+    ]
+)
 data class SurveyRecord(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val userId: Long, // 关联用户ID

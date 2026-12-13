@@ -1,9 +1,16 @@
 package com.prostaterehab.app.data.entity
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "urination_records")
+@Entity(
+    tableName = "urination_records",
+    indices = [
+        Index(value = ["userId"]),
+        Index(value = ["userId", "recordTime"])
+    ]
+)
 data class UrinationRecord(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val userId: Long,
