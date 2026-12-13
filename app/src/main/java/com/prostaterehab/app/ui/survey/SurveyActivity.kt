@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
@@ -35,8 +36,12 @@ class SurveyActivity : AppCompatActivity() {
     private var currentStep = STEP_TIME_POINT
     private var selectedTimePoint = SurveyTimePoints.T0
 
-    /** >0 表示该时间点已有记录，提交时走 update，避免重复入库 */
-    private var existingRecordId = 0L
+    /**
+     * 该时间点已有的历史评估次数。
+     * 产品决策（alpha-1.2.4）：同一时间点重填**不再覆盖**，每次提交都留一条版本，
+     * 保证研究数据可溯源；这里只用来在提交前提示"这是第几次"。
+     */
+    private var previousVersionCount = 0
 
     /** 已经完成“载入/清空”的时间点；用于避免用户来回切步骤时把刚填的内容冲掉 */
     private var prefilledTimePoint: String? = null
@@ -57,7 +62,6 @@ class SurveyActivity : AppCompatActivity() {
     private var padCount: Int? = null
     private var hasComplication = false
     private var complicationNote: String? = null
-    private var isLostFollowUp = false
     private var note: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -100,7 +104,7 @@ class SurveyActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
         outState.putInt(STATE_STEP, currentStep)
         outState.putString(STATE_TIME_POINT, selectedTimePoint)
-        outState.putLong(STATE_EXISTING_ID, existingRecordId)
+        outState.putInt(STATE_PREVIOUS_COUNT, previousVersionCount)
         outState.putInt(STATE_ICIQ_Q1, iciqQ1)
         outState.putInt(STATE_ICIQ_Q2, iciqQ2)
         outState.putInt(STATE_ICIQ_Q3, iciqQ3)
@@ -110,7 +114,6 @@ class SurveyActivity : AppCompatActivity() {
         outState.putInt(STATE_PAD, padCount ?: -1)
         outState.putBoolean(STATE_COMPLICATION, hasComplication)
         outState.putString(STATE_COMPLICATION_NOTE, complicationNote)
-        outState.putBoolean(STATE_LOST_FOLLOW_UP, isLostFollowUp)
         outState.putString(STATE_NOTE, note)
     }
 
@@ -235,29 +238,34 @@ class SurveyActivity : AppCompatActivity() {
 
         binding.btnNext.isEnabled = false
         lifecycleScope.launch {
-            val existing = runCatching {
-                app.surveyRecordRepository.getRecordByTimePoint(userId, selectedTimePoint)
+            val repository = app.surveyRecordRepository
+            val latest = runCatching {
+                repository.getRecordByTimePoint(userId, selectedTimePoint)
             }.getOrNull()
+            previousVersionCount = runCatching {
+                repository.countByTimePoint(userId, selectedTimePoint)
+            }.getOrDefault(0)
 
-            if (existing == null) {
-                existingRecordId = 0L
+            if (latest == null) {
                 clearAnswers()
             } else {
-                applyRecord(existing)
-                Toast.makeText(
-                    this@SurveyActivity,
-                    R.string.survey_existing_loaded,
-                    Toast.LENGTH_SHORT
-                ).show()
+                applyRecord(latest)
             }
             prefilledTimePoint = selectedTimePoint
             binding.btnNext.isEnabled = true
             showStep(STEP_ICIQ)
+
+            if (previousVersionCount > 0) {
+                Toast.makeText(
+                    this@SurveyActivity,
+                    getString(R.string.survey_existing_loaded, previousVersionCount),
+                    Toast.LENGTH_LONG
+                ).show()
+            }
         }
     }
 
     private fun applyRecord(record: SurveyRecord) {
-        existingRecordId = record.id
         iciqQ1 = record.iciqQ1 ?: -1
         iciqQ2 = record.iciqQ2 ?: -1
         iciqQ3 = record.iciqQ3 ?: -1
@@ -276,7 +284,6 @@ class SurveyActivity : AppCompatActivity() {
         padCount = record.padCount24h
         hasComplication = record.hasComplication == true
         complicationNote = record.complicationNote
-        isLostFollowUp = record.isLostFollowUp
         note = record.note
 
         applyAnswersToViews()
@@ -297,7 +304,6 @@ class SurveyActivity : AppCompatActivity() {
         padCount = null
         hasComplication = false
         complicationNote = null
-        isLostFollowUp = false
         note = null
 
         allRadioGroups().forEach { it.clearCheck() }
@@ -305,7 +311,6 @@ class SurveyActivity : AppCompatActivity() {
         binding.etPadCount.setText("")
         binding.cbComplication.isChecked = false
         binding.etComplicationNote.setText("")
-        binding.cbLostFollowup.isChecked = false
         binding.etSurveyNote.setText("")
         binding.layoutComplicationNote.visibility = View.GONE
     }
@@ -328,7 +333,6 @@ class SurveyActivity : AppCompatActivity() {
         binding.etPadCount.setText(padCount?.toString().orEmpty())
         binding.cbComplication.isChecked = hasComplication
         binding.etComplicationNote.setText(complicationNote.orEmpty())
-        binding.cbLostFollowup.isChecked = isLostFollowUp
         binding.etSurveyNote.setText(note.orEmpty())
         binding.layoutComplicationNote.visibility = if (hasComplication) View.VISIBLE else View.GONE
     }
@@ -387,7 +391,6 @@ class SurveyActivity : AppCompatActivity() {
                 hasComplication = binding.cbComplication.isChecked
                 complicationNote = binding.etComplicationNote.text
                     ?.toString()?.trim()?.ifEmpty { null }
-                isLostFollowUp = binding.cbLostFollowup.isChecked
                 note = binding.etSurveyNote.text?.toString()?.trim()?.ifEmpty { null }
                 return true
             }
@@ -432,9 +435,7 @@ class SurveyActivity : AppCompatActivity() {
             ipssAnswers[4], ipssAnswers[5], ipssAnswers[6]
         )
 
-        val isUpdate = existingRecordId > 0
         val record = SurveyRecord(
-            id = if (isUpdate) existingRecordId else 0,
             userId = userId,
             timePoint = selectedTimePoint,
             surveyDate = System.currentTimeMillis(),
@@ -455,24 +456,40 @@ class SurveyActivity : AppCompatActivity() {
             padCount24h = padCount,
             hasComplication = hasComplication,
             complicationNote = complicationNote,
-            isLostFollowUp = isLostFollowUp,
             note = note
         )
 
+        // 该时间点已有历史评估时，先确认再新增版本（不覆盖旧记录）
+        if (previousVersionCount > 0) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.survey_version_title)
+                .setMessage(
+                    getString(
+                        R.string.survey_version_message,
+                        previousVersionCount + 1
+                    )
+                )
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.confirm) { _, _ -> persistRecord(record) }
+                .show()
+            return
+        }
+
+        persistRecord(record)
+    }
+
+    private fun persistRecord(record: SurveyRecord) {
         // 防止重复点击造成重复入库
         binding.btnNext.isEnabled = false
         binding.btnNext.text = getString(R.string.saving)
 
         lifecycleScope.launch {
             try {
-                if (isUpdate) {
-                    repository.update(record)
-                } else {
-                    existingRecordId = repository.insert(record)
-                }
+                app.surveyRecordRepository.insert(record)
+                previousVersionCount += 1
                 Toast.makeText(
                     this@SurveyActivity,
-                    if (isUpdate) R.string.survey_updated else R.string.survey_submitted,
+                    R.string.survey_submitted,
                     Toast.LENGTH_SHORT
                 ).show()
                 showStep(STEP_RESULT)
@@ -493,7 +510,7 @@ class SurveyActivity : AppCompatActivity() {
     private fun restoreState(state: Bundle) {
         currentStep = state.getInt(STATE_STEP, STEP_TIME_POINT)
         selectedTimePoint = state.getString(STATE_TIME_POINT) ?: SurveyTimePoints.T0
-        existingRecordId = state.getLong(STATE_EXISTING_ID, 0L)
+        previousVersionCount = state.getInt(STATE_PREVIOUS_COUNT, 0)
         iciqQ1 = state.getInt(STATE_ICIQ_Q1, -1)
         iciqQ2 = state.getInt(STATE_ICIQ_Q2, -1)
         iciqQ3 = state.getInt(STATE_ICIQ_Q3, -1)
@@ -508,7 +525,6 @@ class SurveyActivity : AppCompatActivity() {
         padCount = state.getInt(STATE_PAD, -1).takeIf { it >= 0 }
         hasComplication = state.getBoolean(STATE_COMPLICATION, false)
         complicationNote = state.getString(STATE_COMPLICATION_NOTE)
-        isLostFollowUp = state.getBoolean(STATE_LOST_FOLLOW_UP, false)
         note = state.getString(STATE_NOTE)
 
         // 旋转恢复后视为已载入，避免回退到时间点页再进来时清空答案
@@ -570,7 +586,7 @@ class SurveyActivity : AppCompatActivity() {
 
         private const val STATE_STEP = "state_step"
         private const val STATE_TIME_POINT = "state_time_point"
-        private const val STATE_EXISTING_ID = "state_existing_id"
+        private const val STATE_PREVIOUS_COUNT = "state_previous_count"
         private const val STATE_ICIQ_Q1 = "state_iciq_q1"
         private const val STATE_ICIQ_Q2 = "state_iciq_q2"
         private const val STATE_ICIQ_Q3 = "state_iciq_q3"
@@ -580,7 +596,6 @@ class SurveyActivity : AppCompatActivity() {
         private const val STATE_PAD = "state_pad"
         private const val STATE_COMPLICATION = "state_complication"
         private const val STATE_COMPLICATION_NOTE = "state_complication_note"
-        private const val STATE_LOST_FOLLOW_UP = "state_lost_follow_up"
         private const val STATE_NOTE = "state_note"
 
         /** 供提醒通知跳转使用 */

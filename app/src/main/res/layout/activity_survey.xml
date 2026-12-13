@@ -1061,15 +1061,6 @@
                     android:hint="@string/survey_complication_note_hint" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/cb_lost_followup"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/survey_lost_followup"
-                android:textSize="@dimen/text_size_large"
-                android:paddingVertical="@dimen/spacing_small"
-                android:layout_marginBottom="@dimen/spacing_normal" />
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

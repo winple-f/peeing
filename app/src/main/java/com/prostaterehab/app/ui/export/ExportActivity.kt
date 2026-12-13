@@ -175,11 +175,12 @@ class ExportActivity : AppCompatActivity() {
             writer.write(
                 "时间点,评估日期,ICIQ-Q1,ICIQ-Q2,ICIQ-Q3,ICIQ-Q4,ICIQ总分," +
                     "IPSS-Q1,IPSS-Q2,IPSS-Q3,IPSS-Q4,IPSS-Q5,IPSS-Q6,IPSS-Q7,IPSS总分," +
-                    "QoL评分,24h尿垫数,并发症,并发症说明,失访,备注\n"
+                    "QoL评分,24h尿垫数,并发症,并发症说明,失访（研究者填写）,备注\n"
             )
             for (record in surveyRecords.sortedBy { it.surveyDate }) {
                 writer.write("${escapeCsv(record.timePoint)},")
-                writer.write("${formatDate(record.surveyDate)},")
+                // 同一时间点可能有多条评估（保留历史版本），因此精确到分钟以便区分
+                writer.write("${formatDateTimeMinute(record.surveyDate)},")
                 writer.write("${record.iciqQ1 ?: ""},")
                 writer.write("${record.iciqQ2 ?: ""},")
                 writer.write("${record.iciqQ3 ?: ""},")
@@ -197,7 +198,8 @@ class ExportActivity : AppCompatActivity() {
                 writer.write("${record.padCount24h ?: ""},")
                 writer.write("${yesNo(record.hasComplication == true)},")
                 writer.write("${escapeCsv(record.complicationNote ?: "")},")
-                writer.write("${yesNo(record.isLostFollowUp)},")
+                // 失访由研究者拿到数据后判定，App 端不再采集，列保留为空以免打乱研究模板
+                writer.write(",")
                 writer.write("${escapeCsv(record.note ?: "")}\n")
             }
         }
@@ -232,6 +234,9 @@ class ExportActivity : AppCompatActivity() {
         val sdf = SimpleDateFormat("yyyy年MM月dd日 HH:mm", Locale.CHINA)
         return sdf.format(Date(timestamp))
     }
+
+    /** 评估日期精确到分钟：同一时间点允许多次评估，便于区分历史版本 */
+    private fun formatDateTimeMinute(timestamp: Long): String = formatDateTime(timestamp)
 
     private companion object {
         const val RANGE_ALL = 0

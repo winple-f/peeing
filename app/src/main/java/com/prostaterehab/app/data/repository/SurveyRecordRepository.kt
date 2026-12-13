@@ -34,6 +34,11 @@ class SurveyRecordRepository(private val dao: SurveyRecordDao) {
         return dao.getRecordByTimePoint(userId, timePoint)
     }
 
+    /** 该时间点已有的评估次数（同一时间点允许保留多次评估的历史版本） */
+    suspend fun countByTimePoint(userId: Long, timePoint: String): Int {
+        return dao.countByTimePoint(userId, timePoint)
+    }
+
     // 计算ICIQ-SF总分
     fun calculateIciqScore(q1: Int, q2: Int, q3: Int): Int {
         return q1 + q2 + q3
