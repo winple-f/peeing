@@ -34,4 +34,7 @@ interface UrinationRecordDao {
 
     @Query("SELECT * FROM urination_records WHERE userId = :userId AND recordTime >= :startTime AND recordTime < :endTime ORDER BY recordTime DESC")
     suspend fun getRecordsByDateRange(userId: Long, startTime: Long, endTime: Long): List<UrinationRecord>
+
+    @Query("SELECT COUNT(*) FROM urination_records WHERE userId = :userId")
+    suspend fun countByUserId(userId: Long): Int
 }

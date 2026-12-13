@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.ContextCompat
+import com.prostaterehab.app.ProstateRehabApp
 import com.prostaterehab.app.data.SurveyTimePoints
 import java.util.Calendar
 
@@ -27,6 +28,16 @@ object ReminderManager {
     private const val REQUEST_CODE_1MONTH = 1002
     private const val REQUEST_CODE_3MONTH = 1003
     private const val REQUEST_CODE_6MONTH = 1004
+
+    private const val KEY_LAST_SCHEDULED = "reminder_last_scheduled_at"
+
+    /** 一个随访提醒的计划信息，供排期与自检页共用，避免两处各算一遍 */
+    data class PlannedReminder(
+        val requestCode: Int,
+        val label: String,
+        val message: String,
+        val triggerAt: Long
+    )
 
     /** 通知权限（Android 13+ 为运行时权限）是否已授予 */
     fun hasNotificationPermission(context: Context): Boolean {
@@ -64,48 +75,52 @@ object ReminderManager {
     }
 
     /**
+     * 按注册日期推算 4 个提醒的计划触发时间。
+     * 只做计算，不落闹钟；自检页需要展示“本该在什么时候响”。
+     */
+    fun plannedReminders(baselineDate: Long): List<PlannedReminder> = listOf(
+        PlannedReminder(
+            REQUEST_CODE_BASELINE,
+            "基线评估（注册后第 2 天）",
+            "请完成基线评估，填写随访问卷",
+            atDaysAfter(baselineDate, 1)
+        ),
+        PlannedReminder(
+            REQUEST_CODE_1MONTH,
+            "1 个月随访",
+            "1个月随访时间到了，请填写随访问卷",
+            atMonthsAfter(baselineDate, 1)
+        ),
+        PlannedReminder(
+            REQUEST_CODE_3MONTH,
+            "3 个月随访",
+            "3个月随访时间到了，请填写随访问卷",
+            atMonthsAfter(baselineDate, 3)
+        ),
+        PlannedReminder(
+            REQUEST_CODE_6MONTH,
+            "6 个月随访",
+            "6个月随访时间到了，请填写随访问卷",
+            atMonthsAfter(baselineDate, 6)
+        )
+    )
+
+    /** 最近一次成功排定的时间（自检页用来判断排期代码是否真的跑过） */
+    fun lastScheduledAt(context: Context): Long =
+        prefs(context).getLong(KEY_LAST_SCHEDULED, 0L)
+
+    /**
      * 设置所有随访提醒
      * @param context 上下文
      * @param baselineDate 基线日期（时间戳），默认使用当前时间
      */
     fun setAllReminders(context: Context, baselineDate: Long = System.currentTimeMillis()) {
-        val calendar = Calendar.getInstance()
-
-        // 基线提醒（注册后第2天提醒）
-        calendar.timeInMillis = baselineDate
-        calendar.add(Calendar.DAY_OF_MONTH, 1)
-        calendar.set(Calendar.HOUR_OF_DAY, 9)
-        calendar.set(Calendar.MINUTE, 0)
-        calendar.set(Calendar.SECOND, 0)
-        calendar.set(Calendar.MILLISECOND, 0)
-        setReminder(context, REQUEST_CODE_BASELINE, calendar.timeInMillis, "请完成基线评估，填写随访问卷")
-
-        // 1个月后
-        calendar.timeInMillis = baselineDate
-        calendar.add(Calendar.MONTH, 1)
-        calendar.set(Calendar.HOUR_OF_DAY, 9)
-        calendar.set(Calendar.MINUTE, 0)
-        calendar.set(Calendar.SECOND, 0)
-        calendar.set(Calendar.MILLISECOND, 0)
-        setReminder(context, REQUEST_CODE_1MONTH, calendar.timeInMillis, "1个月随访时间到了，请填写随访问卷")
-
-        // 3个月后
-        calendar.timeInMillis = baselineDate
-        calendar.add(Calendar.MONTH, 3)
-        calendar.set(Calendar.HOUR_OF_DAY, 9)
-        calendar.set(Calendar.MINUTE, 0)
-        calendar.set(Calendar.SECOND, 0)
-        calendar.set(Calendar.MILLISECOND, 0)
-        setReminder(context, REQUEST_CODE_3MONTH, calendar.timeInMillis, "3个月随访时间到了，请填写随访问卷")
-
-        // 6个月后
-        calendar.timeInMillis = baselineDate
-        calendar.add(Calendar.MONTH, 6)
-        calendar.set(Calendar.HOUR_OF_DAY, 9)
-        calendar.set(Calendar.MINUTE, 0)
-        calendar.set(Calendar.SECOND, 0)
-        calendar.set(Calendar.MILLISECOND, 0)
-        setReminder(context, REQUEST_CODE_6MONTH, calendar.timeInMillis, "6个月随访时间到了，请填写随访问卷")
+        plannedReminders(baselineDate).forEach { planned ->
+            setReminder(context, planned.requestCode, planned.triggerAt, planned.message)
+        }
+        prefs(context).edit()
+            .putLong(KEY_LAST_SCHEDULED, System.currentTimeMillis())
+            .apply()
     }
 
     /**
@@ -178,5 +193,34 @@ object ReminderManager {
             alarmManager.cancel(pendingIntent)
             pendingIntent.cancel()
         }
+
+        prefs(context).edit().remove(KEY_LAST_SCHEDULED).apply()
+    }
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(ProstateRehabApp.PREF_NAME, Context.MODE_PRIVATE)
+
+    private fun nineAm(calendar: Calendar): Long {
+        calendar.set(Calendar.HOUR_OF_DAY, 9)
+        calendar.set(Calendar.MINUTE, 0)
+        calendar.set(Calendar.SECOND, 0)
+        calendar.set(Calendar.MILLISECOND, 0)
+        return calendar.timeInMillis
+    }
+
+    private fun atDaysAfter(baselineDate: Long, days: Int): Long {
+        val calendar = Calendar.getInstance().apply {
+            timeInMillis = baselineDate
+            add(Calendar.DAY_OF_MONTH, days)
+        }
+        return nineAm(calendar)
+    }
+
+    private fun atMonthsAfter(baselineDate: Long, months: Int): Long {
+        val calendar = Calendar.getInstance().apply {
+            timeInMillis = baselineDate
+            add(Calendar.MONTH, months)
+        }
+        return nineAm(calendar)
     }
 }

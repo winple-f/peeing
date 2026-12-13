@@ -3,7 +3,9 @@ package com.prostaterehab.app.ui.main
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -14,6 +16,7 @@ import com.prostaterehab.app.R
 import com.prostaterehab.app.databinding.ActivityMainBinding
 import com.prostaterehab.app.reminder.ReminderManager
 import com.prostaterehab.app.ui.chart.ChartActivity
+import com.prostaterehab.app.ui.diagnostics.DiagnosticsActivity
 import com.prostaterehab.app.ui.export.ExportActivity
 import com.prostaterehab.app.ui.history.HistoryActivity
 import com.prostaterehab.app.ui.login.LoginActivity
@@ -57,6 +60,7 @@ class MainActivity : AppCompatActivity() {
 
         setupUserInfo()
         setupClickListeners()
+        setupDiagnosticsEntry()
         ensureReminderPermissions()
     }
 
@@ -108,6 +112,19 @@ class MainActivity : AppCompatActivity() {
                     finish()
                 }
                 .show()
+        }
+    }
+
+    /**
+     * 自检入口只在可调试构建里出现：
+     * 验收时用它检查通知权限、提醒排定与数据落库情况，不需要 adb；发布版患者看不到。
+     */
+    private fun setupDiagnosticsEntry() {
+        val debuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        binding.btnSelfCheck.visibility = if (debuggable) View.VISIBLE else View.GONE
+        if (!debuggable) return
+        binding.btnSelfCheck.setOnClickListener {
+            startActivity(Intent(this, DiagnosticsActivity::class.java))
         }
     }
 

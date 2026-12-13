@@ -146,4 +146,16 @@
     <string name="confirm_logout">确定要退出登录吗？</string>
     <string name="about">关于</string>
     <string name="version">版本 %s</string>
+
+    <!-- 自检（仅调试版可见，供验收使用） -->
+    <string name="self_check_entry">自检（调试版）</string>
+    <string name="self_check_title">自检</string>
+    <string name="self_check_test_notification">测试通知（3 秒后）</string>
+    <string name="self_check_reschedule">重新排定随访提醒</string>
+    <string name="self_check_copy">复制诊断信息</string>
+    <string name="self_check_hint">此页仅调试版可见，患者看不到。系统不允许回读已排定的闹钟，因此「计划时间」是按注册日期推算的，配合「最近一次排定」判断是否生效。</string>
+    <string name="self_check_copied">诊断信息已复制到剪贴板</string>
+    <string name="self_check_rescheduled">已按注册日期重新排定 4 个提醒</string>
+    <string name="self_check_notification_title">自检测试通知</string>
+    <string name="self_check_notification_text">能看到这条，说明通知通路正常</string>
 </resources>

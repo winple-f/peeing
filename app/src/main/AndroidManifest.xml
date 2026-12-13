@@ -49,6 +49,11 @@
             android:name=".ui.export.ExportActivity"
             android:exported="false" />
 
+        <!-- 自检页：仅调试版从主页进入，发布版按钮不可见 -->
+        <activity
+            android:name=".ui.diagnostics.DiagnosticsActivity"
+            android:exported="false" />
+
         <receiver
             android:name=".reminder.ReminderReceiver"
             android:exported="false" />

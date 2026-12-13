@@ -39,6 +39,11 @@ class SurveyRecordRepository(private val dao: SurveyRecordDao) {
         return dao.countByTimePoint(userId, timePoint)
     }
 
+    /** 该用户的量表记录总数（自检页用） */
+    suspend fun countByUserId(userId: Long): Int {
+        return dao.countByUserId(userId)
+    }
+
     // 计算ICIQ-SF总分
     fun calculateIciqScore(q1: Int, q2: Int, q3: Int): Int {
         return q1 + q2 + q3

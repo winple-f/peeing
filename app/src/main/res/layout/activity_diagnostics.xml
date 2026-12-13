@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_normal">
+
+        <TextView
+            android:id="@+id/tv_env"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="@dimen/text_size_normal"
+            android:textColor="@color/text_primary"
+            android:textIsSelectable="true"
+            android:layout_marginBottom="@dimen/spacing_normal" />
+
+        <TextView
+            android:id="@+id/tv_permission"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="@dimen/text_size_normal"
+            android:textColor="@color/text_primary"
+            android:textIsSelectable="true"
+            android:layout_marginBottom="@dimen/spacing_normal" />
+
+        <TextView
+            android:id="@+id/tv_reminder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="@dimen/text_size_normal"
+            android:textColor="@color/text_primary"
+            android:textIsSelectable="true"
+            android:layout_marginBottom="@dimen/spacing_normal" />
+
+        <TextView
+            android:id="@+id/tv_data"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="@dimen/text_size_normal"
+            android:textColor="@color/text_primary"
+            android:textIsSelectable="true"
+            android:layout_marginBottom="@dimen/spacing_large" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_open_notification_settings"
+            style="@style/AppButton.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_small"
+            android:text="打开系统通知设置" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_open_exact_alarm_settings"
+            style="@style/AppButton.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_small"
+            android:text="打开「闹钟和提醒」授权页" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_test_notification"
+            style="@style/AppButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_small"
+            android:text="@string/self_check_test_notification" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_reschedule"
+            style="@style/AppButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_small"
+            android:text="@string/self_check_reschedule" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_copy"
+            style="@style/AppButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_large"
+            android:text="@string/self_check_copy" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/self_check_hint"
+            android:textSize="@dimen/text_size_small"
+            android:textColor="@color/text_secondary" />
+    </LinearLayout>
+</ScrollView>

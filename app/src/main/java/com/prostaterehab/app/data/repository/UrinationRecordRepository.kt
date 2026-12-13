@@ -37,4 +37,9 @@ class UrinationRecordRepository(private val dao: UrinationRecordDao) {
     suspend fun getDailyCount(userId: Long, dateStart: Long, dateEnd: Long): Int {
         return dao.getCountByDateRange(userId, dateStart, dateEnd)
     }
+
+    /** 该用户的排尿记录总数（自检页用） */
+    suspend fun countByUserId(userId: Long): Int {
+        return dao.countByUserId(userId)
+    }
 }

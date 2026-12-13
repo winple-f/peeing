@@ -35,4 +35,7 @@ interface SurveyRecordDao {
 
     @Query("SELECT COUNT(*) FROM survey_records WHERE userId = :userId AND timePoint = :timePoint")
     suspend fun countByTimePoint(userId: Long, timePoint: String): Int
+
+    @Query("SELECT COUNT(*) FROM survey_records WHERE userId = :userId")
+    suspend fun countByUserId(userId: Long): Int
 }

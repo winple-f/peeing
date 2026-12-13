@@ -296,5 +296,15 @@
             android:text="@string/logout"
             android:textColor="@color/error"
             app:strokeColor="@color/error" />
+
+        <!-- 自检入口：仅调试版可见（可见性由代码控制），发布版患者看不到 -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_self_check"
+            style="@style/AppButton.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_normal"
+            android:text="@string/self_check_entry"
+            android:visibility="gone" />
     </LinearLayout>
 </ScrollView>
